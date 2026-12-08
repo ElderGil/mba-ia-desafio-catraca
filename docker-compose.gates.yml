@@ -1,0 +1,35 @@
+services:
+  postgres-gates:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  api-gates:
+    build:
+      context: ./api
+      target: test
+    depends_on:
+      postgres-gates:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@postgres-gates:5432/catraca_test
+      PORT: "3001"
+      PARTNER_API_KEY: catraca-partner-dev-key-2026
+      GATEWAY_MODE: simulated
+      GATEWAY_FAST_DELAY_MS: "150"
+      GATEWAY_SLOW_DELAY_MS: "700"
+      NODE_ENV: test
+
+  web-gates:
+    build:
+      context: ./web
+      target: test

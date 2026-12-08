@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-catraca}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-catraca}
+      POSTGRES_DB: ${POSTGRES_DB:-catraca}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-catraca} -d ${POSTGRES_DB:-catraca}"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./api
+      target: runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-catraca}:${POSTGRES_PASSWORD:-catraca}@postgres:5432/${POSTGRES_DB:-catraca}
+      PORT: "3001"
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-partner-dev-key-2026}
+      GATEWAY_MODE: simulated
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/api/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+
+  web:
+    build:
+      context: ./web
+      target: runtime
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${CATRACA_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/api/health || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
