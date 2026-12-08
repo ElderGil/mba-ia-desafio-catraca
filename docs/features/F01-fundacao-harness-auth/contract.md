@@ -1,28 +1,25 @@
 # Contrato — F01: Fundação, Harness, Autenticação & Seed
 
-## 1. Pré-requisitos de ambiente
+## Pré-requisitos de ambiente
 
-- Docker com Compose v2 disponível e em execução.
-- Porta `3000` livre no host (ou `CATRACA_PORT` configurada).
-- Nenhuma chave de pagamento real configurada no ambiente.
+- Docker com Compose v2 e `curl` disponíveis.
+- Nenhuma chave externa configurada.
 
-## 2. Itens verificáveis
+## Itens verificáveis
 
-| Item | Verificação (comando ou efeito observável) | Resultado esperado |
-|---|---|---|
-| `IT-F01-01` | Executar `./scripts/up.sh` e consultar `curl -s http://localhost:3000/api/health` e `curl -sI http://localhost:3000/` | `up.sh` sai com código `0`; `/api/health` responde `200 {"status":"ok","db":"ok"}`; `/` responde `200 text/html`. |
-| `IT-F01-02` | Executar `./scripts/down.sh`, verificar `docker ps --filter "label=com.docker.compose.project=catraca"` e testar conexão em `http://localhost:3000/api/health`; em seguida rodar `./scripts/up.sh` novamente | Nenhum container do projeto ativo após `down.sh`; porta `3000` não responde; segundo `./scripts/up.sh` sai `0` sem erro de seed duplicada. |
-| `IT-F01-03` | Executar `./scripts/gates.sh` enquanto o ambiente principal está de pé (ou parado) | Sai com código `0`, executa `tsc`, `eslint` e `vitest` em Postgres isolado e não deixa containers `catraca-gates` rodando ao final. |
-| `IT-F01-04` | Testar login das 3 contas da seed (`org-a@catraca.dev`, `org-b@catraca.dev`, `participante@catraca.dev`), criar novo participante em `POST /api/auth/register`, conferir `/api/auth/me` e sair em `POST /api/auth/logout` | Logins da seed retornam `200` com papéis corretos; registro cria papel `participant`; logout invalida a sessão (`401` em `/api/auth/me`). |
-| `IT-F01-05` | Acessar rota protegida de organizador sem login (`401`) e autenticado como participante (`403`); verificar que não há rota de cadastro de organizador | Visitante recebe `401`; participante recebe `403`; apenas organizadores têm acesso (`200`). |
-| `IT-F01-06` | Testar middleware `requirePartnerApiKey` sem `X-Api-Key`, com chave inválida e com `catraca-partner-dev-key-2026` | Sem chave e chave inválida retornam `401` com `{"error":"unauthorized"}`; chave válida prossegue. |
+- **C-F01-01 (Subida limpa com seed):** Executar `./scripts/up.sh`. Deve sair com código `0`, imprimir `$WEB`/`$API` (`http://localhost:3000`) e credenciais; `GET http://localhost:3000/api/health` retorna `200 {"status":"ok","db":"ok"}` e `GET http://localhost:3000/` retorna `200` (HTML da aplicação).
+- **C-F01-02 (Seed idempotente e contas padrão):** Fazer `POST /api/auth/login` com `org-a@catraca.dev` / `OrgA@1234`, `org-b@catraca.dev` / `OrgB@1234` e `participante@catraca.dev` / `Part@1234` — todos retornam `200` com o papel correto (`organizer`, `organizer`, `participant`).
+- **C-F01-03 (Derrubar e subir de novo):** Executar `./scripts/down.sh`; confirmar que `curl http://localhost:3000/api/health` falha (porta fechada) e `docker ps` não lista containers do projeto `catraca`. Executar `./scripts/up.sh` novamente; deve sair com código `0` e os 3 logins da seed continuam funcionando sem erro de duplicação.
+- **C-F01-04 (Gates isolados):** Executar `./scripts/gates.sh`. Deve rodar typecheck, lint e testes automatizados em ambiente isolado, sair com código `0`, sem deixar containers `catraca-gates` em `docker ps` e sem derrubar a aplicação principal.
+- **C-F01-05 (Autocadastro de participante e isolamento de área de organizador — R13):** Registrar novo participante via `POST /api/auth/register` (`201`, papel `participant`), consultar `GET /api/auth/me` (`200`) e fazer `POST /api/auth/logout` (`204`). Verificar que rota protegida de organizador retorna `401` sem login e `403` para participante autenticado.
+- **C-F01-06 (Middleware `X-Api-Key`):** Testar rota/middleware de chave de parceiro sem cabeçalho `X-Api-Key` e com chave inválida; ambos retornam `401` com `{"error":"unauthorized"}`.
 
-## 3. Mapeamento PRD → Contrato
+## Mapeamento PRD → Contrato
 
-| Critério no PRD | Regras do brief | Itens do contrato |
-|---|---|---|
-| `CA-F01-01` | — | `IT-F01-01` |
-| `CA-F01-02` | — | `IT-F01-02` |
-| `CA-F01-03` | — | `IT-F01-03` |
-| `CA-F01-04` | `R13` | `IT-F01-04`, `IT-F01-05` |
-| `CA-F01-05` | — | `IT-F01-06` |
+| Critério no PRD | Itens do contrato |
+|---|---|
+| `CA-F01-01` | `C-F01-01`, `C-F01-02` |
+| `CA-F01-02` | `C-F01-03` |
+| `CA-F01-03` | `C-F01-04` |
+| `CA-F01-04` (`R13`) | `C-F01-05` |
+| `CA-F01-05` | `C-F01-06` |

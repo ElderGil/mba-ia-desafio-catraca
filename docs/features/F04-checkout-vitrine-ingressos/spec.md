@@ -1,26 +1,19 @@
 # Spec — F04: Checkout na Vitrine & Meus Ingressos
 
-## 1. Objetivo
+## Decisões técnicas
 
-Entregar o fluxo completo de compra do participante pela interface web na vitrine e a tela "Meus ingressos" (`/meus-ingressos`), conectando a autenticação de participante (`F01`) ao motor de compra assíncrona (`F03`) (**R06, R07, R08, R09**).
-
-## 2. Decisões técnicas
-
-- **Rotas da API:**
-  - `POST /api/events/:eventId/purchases` (exige `requireParticipant`):
-    - Valida `{ cardNumber }` com `/^\d{16}$/` (retorna `422 {"error":"invalid_request"}` se inválido).
-    - Chama `createPurchase({ eventId, participantId: req.user.id, buyerEmail: req.user.email, cardNumber })` de `F03`.
-    - Retorna `202` com `{ ticketId, code, status: "pending", eventId, priceCents }` sem esperar o gateway.
-    - Erros mapeados: `404 {"error":"event_not_available"}` se evento inexistente/rascunho/cancelado; `409 {"error":"sold_out"}` se sem vaga.
-  - `GET /api/me/tickets` (exige `requireParticipant`):
-    - Retorna os ingressos exclusivamente do participante autenticado (`WHERE participant_id = req.user.id ORDER BY created_at DESC`), contendo `ticketId`, `eventId`, `eventName`, `eventStartsAt`, `eventLocation`, `status`, `code`, `priceCents`, `checkedIn`.
-- **Interface Web:**
-  - Na vitrine (`/`):
-    - Quando `availableSeats === 0`, exibe o texto exato **`Ingressos esgotados`** no lugar do botão/formulário de compra.
-    - Para participante autenticado com vaga disponível, exibe ação "Comprar ingresso" com campo de número do cartão (16 dígitos) e envio para `POST /api/events/:eventId/purchases`.
-    - Se a resposta for `409` (`sold_out`), exibe o texto exato **`Ingressos esgotados`** e atualiza a vitrine.
-    - Se a resposta for `202`, redireciona imediatamente para `/meus-ingressos` para que o ingresso seja visto inicialmente com rótulo **`pendente`** antes da confirmação em até 5 segundos (ao recarregar a página).
-    - Para visitante não autenticado, direciona para login/cadastro antes da compra.
-  - Em `/meus-ingressos` (link "Meus ingressos" na navegação do participante):
-    - Exibe para cada ingresso: nome do evento, rótulo de status em português (`pendente`, `confirmado`, `recusado`, `cancelado`, `estornado`) e código único (`code`).
-    - Inclui botão "Atualizar" (além de funcionar com F5/reload normal da página).
+- **Rotas da API (`api/src/routes/storefront-purchases.ts`, `api/src/routes/my-tickets.ts`):**
+  - `POST /api/events/:eventId/purchases` (protegida por `requireParticipant`):
+    - Recebe `{ cardNumber }` (16 dígitos); usa `req.user.id` e `req.user.email`.
+    - Delega para `createPurchase` de `F03`.
+    - Respostas: `202 { ticketId, code, status: "pending" }`, `422 { error: "invalid_request" }`, `404 { error: "event_not_available" }`, `409 { error: "sold_out" }`.
+  - `GET /api/me/tickets` (protegida por `requireParticipant`):
+    - Retorna lista de ingressos do participante logado (`WHERE participant_id = req.user.id ORDER BY created_at DESC`), cada um contendo `ticketId`, `code`, `status`, `checkedIn`, `priceCents`, `eventId`, `eventName`, `eventStartsAt`, `eventLocation`.
+- **Interface da Vitrine (`web/src/pages/ShowcasePage.tsx` + `web/src/components/BuyTicketDialog.tsx`):**
+  - Quando `availableSeats === 0`: exibe exatamente **`Ingressos esgotados`** no lugar do botão de compra (`R07`).
+  - Quando há vaga e usuário é visitante: botão "Entrar para comprar" leva ao login/cadastro.
+  - Quando há vaga e usuário é participante: abre formulário de cartão (16 dígitos) para compra de 1 ingresso; se a API retornar `409 sold_out` em corrida, exibe exatamente **`Ingressos esgotados`** e atualiza a vitrine; ao receber `202`, redireciona imediatamente para `/meus-ingressos` para que o rótulo **`pendente`** fique visível antes da confirmação em até 5s (`R06`, `R08`, `R09`).
+- **Página "Meus ingressos" (`web/src/pages/MyTicketsPage.tsx`, rota `/meus-ingressos`):**
+  - Acessível apenas a participante autenticado.
+  - Exibe nome do evento, rótulo exato em português conforme tabela do brief (`pending` → `pendente`, `confirmed` → `confirmado`, `declined` → `recusado`, `cancelled` → `cancelado`, `refunded` → `estornado`) e o código único do ingresso (`R09`).
+  - Recarregar a página reflete o novo status gravado no Postgres pelo worker de `F03`.
