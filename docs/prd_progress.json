@@ -1,17 +1,17 @@
 {
   "project": "catraca",
   "prd": "docs/prd.md",
-  "updated_at": "2026-12-08T20:15:00-03:00",
+  "updated_at": "2026-12-08T20:57:00-03:00",
   "features": [
     {
       "id": "F01",
       "name": "Fundação, Harness, Autenticação & Seed",
       "wave": 1,
-      "status": "pending",
+      "status": "completed",
       "spec": "docs/features/F01-fundacao-harness-auth/spec.md",
       "plan": "docs/features/F01-fundacao-harness-auth/plan.md",
       "contract": "docs/features/F01-fundacao-harness-auth/contract.md",
-      "latest_report": null
+      "latest_report": "docs/features/F01-fundacao-harness-auth/eval-report-01.md"
     },
     {
       "id": "F02",
