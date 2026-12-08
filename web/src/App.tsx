@@ -1,8 +1,10 @@
 import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { OrganizerEventManagePage } from './pages/OrganizerEventManagePage';
+import { OrganizerEventsPage } from './pages/OrganizerEventsPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ShowcasePage } from './pages/ShowcasePage';
 
 function Navbar() {
   const { user, logout } = useAuth();
@@ -50,9 +52,11 @@ export function App() {
         <Navbar />
         <main className="container">
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<ShowcasePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/cadastro" element={<RegisterPage />} />
+            <Route path="/organizer" element={<OrganizerEventsPage />} />
+            <Route path="/organizer/events/:eventId" element={<OrganizerEventManagePage />} />
           </Routes>
         </main>
       </BrowserRouter>
