@@ -1,0 +1,4 @@
+docs/**/eval-report*.md
+dist/
+node_modules/
+package-lock.json

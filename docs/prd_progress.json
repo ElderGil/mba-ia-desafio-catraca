@@ -1,0 +1,67 @@
+{
+  "project": "catraca",
+  "prd": "docs/prd.md",
+  "updated_at": "2026-12-08T20:15:00-03:00",
+  "features": [
+    {
+      "id": "F01",
+      "name": "Fundação, Harness, Autenticação & Seed",
+      "wave": 1,
+      "status": "pending",
+      "spec": "docs/features/F01-fundacao-harness-auth/spec.md",
+      "plan": "docs/features/F01-fundacao-harness-auth/plan.md",
+      "contract": "docs/features/F01-fundacao-harness-auth/contract.md",
+      "latest_report": null
+    },
+    {
+      "id": "F02",
+      "name": "Eventos, Vitrine Pública & Gestão do Organizador",
+      "wave": 2,
+      "status": "pending",
+      "spec": "docs/features/F02-eventos-vitrine-gestao/spec.md",
+      "plan": "docs/features/F02-eventos-vitrine-gestao/plan.md",
+      "contract": "docs/features/F02-eventos-vitrine-gestao/contract.md",
+      "latest_report": null
+    },
+    {
+      "id": "F03",
+      "name": "Motor de Vagas, Compra Assíncrona & Gateway Simulado",
+      "wave": 3,
+      "status": "pending",
+      "spec": "docs/features/F03-motor-vagas-compra-gateway/spec.md",
+      "plan": "docs/features/F03-motor-vagas-compra-gateway/plan.md",
+      "contract": "docs/features/F03-motor-vagas-compra-gateway/contract.md",
+      "latest_report": null
+    },
+    {
+      "id": "F04",
+      "name": "Checkout na Vitrine & Meus Ingressos",
+      "wave": 4,
+      "status": "pending",
+      "spec": "docs/features/F04-checkout-vitrine-ingressos/spec.md",
+      "plan": "docs/features/F04-checkout-vitrine-ingressos/plan.md",
+      "contract": "docs/features/F04-checkout-vitrine-ingressos/contract.md",
+      "latest_report": null
+    },
+    {
+      "id": "F05",
+      "name": "API de Parceiros (Contrato Fixo)",
+      "wave": 4,
+      "status": "pending",
+      "spec": "docs/features/F05-api-parceiros/spec.md",
+      "plan": "docs/features/F05-api-parceiros/plan.md",
+      "contract": "docs/features/F05-api-parceiros/contract.md",
+      "latest_report": null
+    },
+    {
+      "id": "F06",
+      "name": "Check-in, Cancelamento Irreversível & Painel do Organizador",
+      "wave": 4,
+      "status": "pending",
+      "spec": "docs/features/F06-checkin-cancelamento-painel/spec.md",
+      "plan": "docs/features/F06-checkin-cancelamento-painel/plan.md",
+      "contract": "docs/features/F06-checkin-cancelamento-painel/contract.md",
+      "latest_report": null
+    }
+  ]
+}
