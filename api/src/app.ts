@@ -6,6 +6,7 @@ import { registerAuthRoutes } from './routes/auth.js';
 import { registerEventRoutes } from './routes/events.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerMyTicketsRoutes } from './routes/my-tickets.js';
+import { registerOrganizerOperationRoutes } from './routes/organizer-operations.js';
 import { registerPartnerRoutes } from './routes/partner.js';
 import { registerStorefrontPurchaseRoutes } from './routes/storefront-purchases.js';
 import { PaymentWorker } from './services/payment-worker.js';
@@ -37,6 +38,7 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   registerStorefrontPurchaseRoutes(app, deps.pool, deps.config);
   registerMyTicketsRoutes(app, deps.pool);
   await registerPartnerRoutes(app, deps.pool, deps.config);
+  registerOrganizerOperationRoutes(app, deps.pool);
 
   return app;
 }
