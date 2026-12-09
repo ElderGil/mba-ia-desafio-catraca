@@ -5,10 +5,12 @@ import type { AppConfig } from './config.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerEventRoutes } from './routes/events.js';
 import { registerHealthRoutes } from './routes/health.js';
+import { PaymentWorker } from './services/payment-worker.js';
 
 export interface BuildAppDeps {
   pool: Pool;
   config: AppConfig;
+  startWorker?: boolean;
 }
 
 export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
@@ -17,6 +19,14 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   });
 
   await app.register(cookie);
+
+  const worker = new PaymentWorker(deps.pool, process.env.NODE_ENV === 'test' ? 50 : 200);
+  if (deps.startWorker !== false) {
+    worker.start();
+    app.addHook('onClose', async () => {
+      await worker.stop();
+    });
+  }
 
   registerHealthRoutes(app, deps.pool);
   registerAuthRoutes(app, deps.pool);
