@@ -5,6 +5,8 @@ import type { AppConfig } from './config.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerEventRoutes } from './routes/events.js';
 import { registerHealthRoutes } from './routes/health.js';
+import { registerMyTicketsRoutes } from './routes/my-tickets.js';
+import { registerStorefrontPurchaseRoutes } from './routes/storefront-purchases.js';
 import { PaymentWorker } from './services/payment-worker.js';
 
 export interface BuildAppDeps {
@@ -31,6 +33,8 @@ export async function buildApp(deps: BuildAppDeps): Promise<FastifyInstance> {
   registerHealthRoutes(app, deps.pool);
   registerAuthRoutes(app, deps.pool);
   registerEventRoutes(app, deps.pool);
+  registerStorefrontPurchaseRoutes(app, deps.pool, deps.config);
+  registerMyTicketsRoutes(app, deps.pool);
 
   return app;
 }
