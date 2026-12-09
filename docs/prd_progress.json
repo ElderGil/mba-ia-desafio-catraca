@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "prd": "docs/prd.md",
-  "updated_at": "2026-12-08T20:57:00-03:00",
+  "updated_at": "2026-12-08T21:07:00-03:00",
   "features": [
     {
       "id": "F01",
@@ -17,11 +17,11 @@
       "id": "F02",
       "name": "Eventos, Vitrine Pública & Gestão do Organizador",
       "wave": 2,
-      "status": "pending",
+      "status": "completed",
       "spec": "docs/features/F02-eventos-vitrine-gestao/spec.md",
       "plan": "docs/features/F02-eventos-vitrine-gestao/plan.md",
       "contract": "docs/features/F02-eventos-vitrine-gestao/contract.md",
-      "latest_report": null
+      "latest_report": "docs/features/F02-eventos-vitrine-gestao/eval-report-01.md"
     },
     {
       "id": "F03",
