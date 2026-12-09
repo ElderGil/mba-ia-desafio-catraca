@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { EventCancelPanel } from '../components/EventCancelPanel';
+import { EventCheckinPanel } from '../components/EventCheckinPanel';
+import { EventDashboardPanel } from '../components/EventDashboardPanel';
 import { useAuth } from '../context/AuthContext';
 import { ApiError, apiRequest, formatBrl } from '../lib/api';
 import {
@@ -26,6 +29,7 @@ export function OrganizerEventManagePage() {
   const [capacity, setCapacity] = useState('');
   const [priceBrl, setPriceBrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [dashboardRefreshKey, setDashboardRefreshKey] = useState(0);
 
   const loadEvent = useCallback(async () => {
     if (!eventId) return;
@@ -115,6 +119,7 @@ export function OrganizerEventManagePage() {
         }),
       });
       setEvent(data.event);
+      setDashboardRefreshKey((k) => k + 1);
       setActionSuccess('Evento atualizado com sucesso.');
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : 'Erro ao atualizar evento');
@@ -133,6 +138,7 @@ export function OrganizerEventManagePage() {
         { method: 'POST' },
       );
       setEvent(data.event);
+      setDashboardRefreshKey((k) => k + 1);
       setActionSuccess('Evento publicado com sucesso.');
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : 'Erro ao publicar evento');
@@ -170,6 +176,14 @@ export function OrganizerEventManagePage() {
 
       {actionError && <div className="alert alert-error">{actionError}</div>}
       {actionSuccess && <div className="alert alert-success">{actionSuccess}</div>}
+
+      <EventDashboardPanel eventId={event.id} refreshKey={dashboardRefreshKey} />
+
+      <EventCheckinPanel
+        eventId={event.id}
+        eventStatus={event.status}
+        onCheckinComplete={() => setDashboardRefreshKey((k) => k + 1)}
+      />
 
       <section className="card">
         <h2 style={{ marginTop: 0 }}>Editar evento</h2>
@@ -237,6 +251,19 @@ export function OrganizerEventManagePage() {
           </form>
         )}
       </section>
+
+      <EventCancelPanel
+        eventId={event.id}
+        eventStatus={event.status}
+        onCancelled={(cancelledEvent, summary) => {
+          setEvent(cancelledEvent);
+          setActionError(null);
+          setActionSuccess(
+            `Evento cancelado. Estornados: ${summary.refundedCount}, cancelados: ${summary.cancelledCount}.`,
+          );
+          setDashboardRefreshKey((k) => k + 1);
+        }}
+      />
     </div>
   );
 }
