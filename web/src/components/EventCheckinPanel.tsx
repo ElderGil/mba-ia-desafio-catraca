@@ -36,9 +36,7 @@ export function EventCheckinPanel({
         body: JSON.stringify({ code }),
       });
       setResult(data);
-      if (data.allowed) {
-        setCode('');
-      }
+      setCode('');
       onCheckinComplete();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Erro ao validar check-in.');

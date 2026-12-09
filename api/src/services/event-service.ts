@@ -77,6 +77,8 @@ export interface EventMutationInput {
   priceCents: number;
 }
 
+const MAX_INT4 = 2_147_483_647;
+
 function validateEventFields(input: EventMutationInput): {
   name: string;
   startsAt: Date;
@@ -93,11 +95,11 @@ function validateEventFields(input: EventMutationInput): {
   if (!location) {
     throw new EventValidationError('Local do evento é obrigatório');
   }
-  if (!Number.isInteger(input.capacity) || input.capacity < 1) {
-    throw new EventValidationError('Lotação deve ser um número inteiro maior ou igual a 1');
+  if (!Number.isInteger(input.capacity) || input.capacity < 1 || input.capacity > MAX_INT4) {
+    throw new EventValidationError('Lotação deve ser um número inteiro entre 1 e 2147483647');
   }
-  if (!Number.isInteger(input.priceCents) || input.priceCents < 1) {
-    throw new EventValidationError('Preço deve ser maior que zero');
+  if (!Number.isInteger(input.priceCents) || input.priceCents < 1 || input.priceCents > MAX_INT4) {
+    throw new EventValidationError('Preço deve ser maior que zero e dentro do limite suportado');
   }
 
   const startsAt = new Date(input.startsAt);

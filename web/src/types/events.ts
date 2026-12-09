@@ -34,10 +34,15 @@ export function toDatetimeLocalValue(iso: string): string {
 }
 
 export function parseBrlToCents(raw: string): number {
-  const normalized = raw.trim().replace(/\s+/g, '').replace('R$', '').replace(',', '.');
+  const stripped = raw.trim().replace(/\s+/g, '').replace(/^R\$/i, '');
+  if (!stripped) return 0;
+  const normalized = stripped.includes(',')
+    ? stripped.replace(/\./g, '').replace(',', '.')
+    : stripped;
   const num = Number(normalized);
   if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.round(num * 100);
+  const cents = Math.round(num * 100);
+  return cents <= 2_147_483_647 ? cents : 0;
 }
 
 export function formatCentsInput(cents: number): string {

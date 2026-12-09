@@ -78,7 +78,7 @@ export async function performCheckin(
     await client.query('BEGIN');
 
     const eventRes = await client.query<{ id: string; organizer_id: string; status: EventStatus }>(
-      'SELECT id, organizer_id, status FROM events WHERE id = $1',
+      'SELECT id, organizer_id, status FROM events WHERE id = $1 FOR KEY SHARE',
       [eventId],
     );
     const event = eventRes.rows[0];
@@ -156,7 +156,32 @@ export async function performCheckin(
     );
 
     if ((updateRes.rowCount ?? 0) === 0) {
+      const latestEventRes = await client.query<{ status: EventStatus }>(
+        'SELECT status FROM events WHERE id = $1',
+        [event.id],
+      );
+      const latestTicketRes = await client.query<{ status: TicketStatus }>(
+        'SELECT status FROM tickets WHERE id = $1',
+        [ticket.id],
+      );
       await client.query('ROLLBACK');
+
+      if (latestEventRes.rows[0]?.status === 'cancelled') {
+        return {
+          allowed: false,
+          reason: 'event_cancelled',
+          code: 'event_cancelled',
+          message: 'Evento cancelado',
+        };
+      }
+      if (latestTicketRes.rows[0] && latestTicketRes.rows[0].status !== 'confirmed') {
+        return {
+          allowed: false,
+          reason: 'not_confirmed',
+          code: 'not_confirmed',
+          message: 'Ingresso não confirmado',
+        };
+      }
       return {
         allowed: false,
         reason: 'already_checked_in',

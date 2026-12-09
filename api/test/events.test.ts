@@ -94,6 +94,34 @@ describe('F02 — Eventos, Vitrine e Gestão do Organizador', () => {
       },
     });
     expect(badPrice.statusCode).toBe(422);
+
+    const overflowCap = await app.inject({
+      method: 'POST',
+      url: '/api/organizer/events',
+      headers: { cookie: cookieOrgA },
+      payload: {
+        name: 'Lotação Acima INT4',
+        startsAt: futureIso(10),
+        location: 'Bar Central',
+        capacity: 3_000_000_000,
+        priceCents: 5000,
+      },
+    });
+    expect(overflowCap.statusCode).toBe(422);
+
+    const overflowPrice = await app.inject({
+      method: 'POST',
+      url: '/api/organizer/events',
+      headers: { cookie: cookieOrgA },
+      payload: {
+        name: 'Preço Acima INT4',
+        startsAt: futureIso(10),
+        location: 'Bar Central',
+        capacity: 10,
+        priceCents: 3_000_000_000,
+      },
+    });
+    expect(overflowPrice.statusCode).toBe(422);
   });
 
   it('nasce rascunho fora da vitrine, aparece ao publicar e aceita edição válida (R02, R03, R04)', async () => {
