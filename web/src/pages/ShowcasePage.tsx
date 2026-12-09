@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BuyTicketForm } from '../components/BuyTicketForm';
 import { apiRequest, formatBrl } from '../lib/api';
 import { formatEventDate, type PublicEvent } from '../types/events';
 
@@ -48,6 +49,7 @@ export function ShowcasePage() {
               <p className="muted" style={{ margin: '0.25rem 0 0.75rem' }}>
                 Vagas disponíveis: <strong>{evt.availableSeats}</strong>
               </p>
+              <BuyTicketForm event={evt} onSoldOut={loadEvents} />
             </article>
           ))}
         </div>
