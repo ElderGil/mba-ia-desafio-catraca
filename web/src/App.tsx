@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LoginPage } from './pages/LoginPage';
+import { MyTicketsPage } from './pages/MyTicketsPage';
 import { OrganizerEventManagePage } from './pages/OrganizerEventManagePage';
 import { OrganizerEventsPage } from './pages/OrganizerEventsPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -22,6 +23,7 @@ function Navbar() {
           Catraca
         </Link>
         <Link to="/">Vitrine</Link>
+        {user?.role === 'participant' && <Link to="/meus-ingressos">Meus ingressos</Link>}
         {user?.role === 'organizer' && <Link to="/organizer">Área do Organizador</Link>}
       </div>
       <div className="nav-links">
@@ -55,6 +57,7 @@ export function App() {
             <Route path="/" element={<ShowcasePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/cadastro" element={<RegisterPage />} />
+            <Route path="/meus-ingressos" element={<MyTicketsPage />} />
             <Route path="/organizer" element={<OrganizerEventsPage />} />
             <Route path="/organizer/events/:eventId" element={<OrganizerEventManagePage />} />
           </Routes>
