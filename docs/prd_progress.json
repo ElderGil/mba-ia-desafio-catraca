@@ -1,7 +1,7 @@
 {
   "project": "catraca",
   "prd": "docs/prd.md",
-  "updated_at": "2026-12-08T21:07:00-03:00",
+  "updated_at": "2026-12-08T21:14:00-03:00",
   "features": [
     {
       "id": "F01",
@@ -27,11 +27,11 @@
       "id": "F03",
       "name": "Motor de Vagas, Compra Assíncrona & Gateway Simulado",
       "wave": 3,
-      "status": "pending",
+      "status": "completed",
       "spec": "docs/features/F03-motor-vagas-compra-gateway/spec.md",
       "plan": "docs/features/F03-motor-vagas-compra-gateway/plan.md",
       "contract": "docs/features/F03-motor-vagas-compra-gateway/contract.md",
-      "latest_report": null
+      "latest_report": "docs/features/F03-motor-vagas-compra-gateway/eval-report-01.md"
     },
     {
       "id": "F04",
