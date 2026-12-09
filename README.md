@@ -1,6 +1,8 @@
 # Catraca: do brief ao produto em modo agente
 
-Desafio do módulo Desenvolvimento em modo agente do MBA em Engenharia de Software com IA da Full Cycle. Construí o MVP do zero a partir do brief da fundadora, estruturando especificação conectada entre features (PRD com `Provides`/`Consumes`, grafo de dependências e critérios cross-feature), entrega em waves com paralelismo real via PRs e avaliação independente com relatórios imutáveis.
+Desafio do módulo Desenvolvimento em modo agente do MBA em Engenharia de Software com IA da Full Cycle.
+
+O problema aqui não é o domínio de venda de ingressos — o difícil é não repetir a falha que derrubou a primeira tentativa descrita no brief: features que parecem prontas sozinhas, mas quebram quando se encontram (evento cancelado deixando entrar gente no check-in, estorno somando na receita, pico de vendas vendendo acima da lotação). Comecei do zero, só com o brief, amarrando o contrato entre features no PRD, subindo tudo em waves (com a Wave 4 rodando em paralelo por PRs) e passando cada feature por um avaliador separado de quem escreveu o código.
 
 ## Como rodar
 
@@ -9,31 +11,31 @@ Desafio do módulo Desenvolvimento em modo agente do MBA em Engenharia de Softwa
 - Linux ou macOS (no Windows, usar WSL)
 - Docker com Compose v2
 - Git
-- Node.js LTS (opcional para aliases `npm run`; toda a execução e os gates rodam dentro de containers Docker)
-- Nenhuma chave externa de pagamento (o gateway roda em modo simulado por padrão)
+- Node.js LTS (opcional, só se quiser usar os aliases `npm run`; a aplicação e os gates rodam inteiros dentro de containers)
+- Nenhuma chave de pagamento — o gateway roda no modo simulado por padrão
 
 ### Comandos
 
 ```bash
-./scripts/up.sh     # sobe Postgres, aplica migrations, roda seed idempotente e coloca API, worker e front no ar
-./scripts/gates.sh  # roda typecheck, lint e testes automatizados (25 testes em 6 suítes) em Postgres efêmero isolado
-./scripts/down.sh   # encerra todos os containers e libera a porta do produto
+./scripts/up.sh     # sobe Postgres, roda migrations e seed idempotente, e deixa API, worker e front no ar
+./scripts/gates.sh  # roda typecheck, lint e 25 testes automatizados (6 suítes) em Postgres efêmero isolado
+./scripts/down.sh   # derruba os containers do projeto e libera a porta
 ```
 
-Também há aliases equivalentes em `package.json`: `npm run up`, `npm run gates` e `npm run down`.
+Se preferir, o `package.json` da raiz expõe `npm run up`, `npm run gates` e `npm run down` apontando para os mesmos scripts.
 
-Depois de `./scripts/down.sh`, rodar `./scripts/up.sh` novamente sobe sem erro e mantém as credenciais da seed funcionando.
+Derrubar com `./scripts/down.sh` e subir de novo com `./scripts/up.sh` funciona sem erro e mantém as contas da seed funcionando (a seed usa `ON CONFLICT (email) DO NOTHING`).
 
 ## Endereços
 
 - **Produto (`$WEB`):** `http://localhost:3000`
 - **API de parceiros (`$API`):** `http://localhost:3000`
 
-A API fica atrás do proxy reverso `/api/*` do Nginx na mesma origem (`3000`), evitando CORS no navegador e mantendo o contrato exato `/api/partner/*` acessível diretamente em `$API`.
+O front roda em Nginx na porta `3000` fazendo proxy de `/api/*` para a API interna (`api:3001`). Na prática, `$WEB` e `$API` ficam na mesma origem: sem dor de cabeça com CORS no navegador e com as rotas `/api/partner/*` respondendo direto em `http://localhost:3000`.
 
 ## Credenciais
 
-Todas as contas abaixo são carregadas automaticamente pela seed idempotente na subida:
+Carregadas automaticamente na subida pela seed idempotente:
 
 | Perfil | E-mail | Senha |
 |---|---|---|
@@ -45,64 +47,72 @@ Todas as contas abaixo são carregadas automaticamente pela seed idempotente na 
 
 ## Mapa dos artefatos
 
-- **PRD (features, grafo, waves, R01–R13, critérios cross-feature e fora de escopo):** [`docs/prd.md`](docs/prd.md)
-- **Arquivo de estado do projeto:** [`docs/prd_progress.json`](docs/prd_progress.json)
-- **Guia de entrada para agentes:** [`AGENTS.md`](AGENTS.md) (com [`CLAUDE.md`](CLAUDE.md) apontando para ele)
-- **Harness e scripts:** [`scripts/up.sh`](scripts/up.sh), [`scripts/down.sh`](scripts/down.sh), [`scripts/gates.sh`](scripts/gates.sh), [`docker-compose.yml`](docker-compose.yml), [`docker-compose.gates.yml`](docker-compose.gates.yml)
+- **PRD** (6 features, `Provides`/`Consumes`, grafo com 8 arestas, 4 waves, critérios cross-feature `CF-01` a `CF-08`, `R01`–`R13` e fora de escopo): [`docs/prd.md`](docs/prd.md)
+- **Estado do projeto** (status e relatório mais recente de cada feature): [`docs/prd_progress.json`](docs/prd_progress.json)
+- **Porta de entrada para agentes:** [`AGENTS.md`](AGENTS.md) (e [`CLAUDE.md`](CLAUDE.md) apontando para ele)
+- **Harness e Compose:** [`scripts/up.sh`](scripts/up.sh), [`scripts/down.sh`](scripts/down.sh), [`scripts/gates.sh`](scripts/gates.sh), [`docker-compose.yml`](docker-compose.yml), [`docker-compose.gates.yml`](docker-compose.gates.yml)
 
-### Features (spec, plano, contrato e relatório imutável)
+### Pastas das features (spec, plano, contrato e relatório)
 
-| ID | Wave | Pasta da feature | Relatório mais recente |
+| Feature | Wave | Pasta | Relatório mais recente |
 |---|---|---|---|
-| `F01` | 1 | [`docs/features/F01-fundacao-harness-auth/`](docs/features/F01-fundacao-harness-auth/) | [`eval-report-01.md`](docs/features/F01-fundacao-harness-auth/eval-report-01.md) |
-| `F02` | 2 | [`docs/features/F02-eventos-vitrine-gestao/`](docs/features/F02-eventos-vitrine-gestao/) | [`eval-report-01.md`](docs/features/F02-eventos-vitrine-gestao/eval-report-01.md) |
-| `F03` | 3 | [`docs/features/F03-motor-vagas-compra-gateway/`](docs/features/F03-motor-vagas-compra-gateway/) | [`eval-report-01.md`](docs/features/F03-motor-vagas-compra-gateway/eval-report-01.md) |
-| `F04` | 4 (paralela) | [`docs/features/F04-checkout-vitrine-ingressos/`](docs/features/F04-checkout-vitrine-ingressos/) | [`eval-report-01.md`](docs/features/F04-checkout-vitrine-ingressos/eval-report-01.md) |
-| `F05` | 4 (paralela) | [`docs/features/F05-api-parceiros/`](docs/features/F05-api-parceiros/) | [`eval-report-01.md`](docs/features/F05-api-parceiros/eval-report-01.md) |
-| `F06` | 4 (paralela) | [`docs/features/F06-checkin-cancelamento-painel/`](docs/features/F06-checkin-cancelamento-painel/) | [`eval-report-01.md`](docs/features/F06-checkin-cancelamento-painel/eval-report-01.md) |
+| `F01` — Fundação, Harness, Auth & Seed | 1 | [`docs/features/F01-fundacao-harness-auth/`](docs/features/F01-fundacao-harness-auth/) | [`eval-report-01.md`](docs/features/F01-fundacao-harness-auth/eval-report-01.md) |
+| `F02` — Eventos, Vitrine & Gestão | 2 | [`docs/features/F02-eventos-vitrine-gestao/`](docs/features/F02-eventos-vitrine-gestao/) | [`eval-report-01.md`](docs/features/F02-eventos-vitrine-gestao/eval-report-01.md) |
+| `F03` — Motor de Vagas, Compra & Gateway | 3 | [`docs/features/F03-motor-vagas-compra-gateway/`](docs/features/F03-motor-vagas-compra-gateway/) | [`eval-report-01.md`](docs/features/F03-motor-vagas-compra-gateway/eval-report-01.md) |
+| `F04` — Checkout Vitrine & Meus Ingressos | 4 (paralela) | [`docs/features/F04-checkout-vitrine-ingressos/`](docs/features/F04-checkout-vitrine-ingressos/) | [`eval-report-01.md`](docs/features/F04-checkout-vitrine-ingressos/eval-report-01.md) |
+| `F05` — API de Parceiros | 4 (paralela) | [`docs/features/F05-api-parceiros/`](docs/features/F05-api-parceiros/) | [`eval-report-01.md`](docs/features/F05-api-parceiros/eval-report-01.md) |
+| `F06` — Check-in, Cancelamento & Painel | 4 (paralela) | [`docs/features/F06-checkin-cancelamento-painel/`](docs/features/F06-checkin-cancelamento-painel/) | [`eval-report-01.md`](docs/features/F06-checkin-cancelamento-painel/eval-report-01.md) |
 
 ### PRs da wave paralela (Wave 4)
 
-As três features da Wave 4 foram implementadas e avaliadas em paralelo em três `git worktree` separados (`feat/f04-checkout-vitrine`, `feat/f05-api-parceiros`, `feat/f06-checkin-cancelamento-painel`) e integradas à `main` por merge commit (resolvendo conflito em `api/src/app.ts` via `git merge origin/main`, sem `rebase`, preservando os SHAs avaliados e a imutabilidade dos relatórios):
+As três features da Wave 4 saíram ao mesmo tempo em três `git worktree` distintos (`feat/f04-checkout-vitrine`, `feat/f05-api-parceiros` e `feat/f06-checkin-cancelamento-painel`), foram avaliadas em paralelo e entraram na `main` por merge commit. Os conflitos de registro de rota em `api/src/app.ts` foram resolvidos com `git merge origin/main` — sem `rebase`, para não reescrever data nem SHA dos commits já avaliados:
 
-- **PR #1 (`F04` — Checkout na Vitrine & Meus Ingressos):** https://github.com/ElderGil/mba-ia-desafio-catraca/pull/1 (`2026-12-09T00:21:43Z` → `00:34:52Z`)
-- **PR #2 (`F05` — API de Parceiros):** https://github.com/ElderGil/mba-ia-desafio-catraca/pull/2 (`2026-12-09T00:22:21Z` → `00:37:16Z`)
-- **PR #3 (`F06` — Check-in, Cancelamento & Painel):** https://github.com/ElderGil/mba-ia-desafio-catraca/pull/3 (`2026-12-09T00:25:32Z` → `00:38:27Z`)
+- **PR #1 (`F04` — Checkout na Vitrine & Meus Ingressos):** https://github.com/ElderGil/mba-ia-desafio-catraca/pull/1 (`2026-12-09T00:21:43Z` até `00:34:52Z`)
+- **PR #2 (`F05` — API de Parceiros):** https://github.com/ElderGil/mba-ia-desafio-catraca/pull/2 (`2026-12-09T00:22:21Z` até `00:37:16Z`)
+- **PR #3 (`F06` — Check-in, Cancelamento & Painel):** https://github.com/ElderGil/mba-ia-desafio-catraca/pull/3 (`2026-12-09T00:25:32Z` até `00:38:27Z`)
 
 ## Decisões
 
 ### Stack e por quê
 
-- **PostgreSQL 16 + Fastify 5 + `pg` (SQL explícito) + React/Vite/TypeScript atrás de Nginx (porta `3000`), tudo em Docker Compose.**
-- Evitei SSR/Next.js de propósito: na regra **R13** (acesso direto à URL de gestão de evento de outro organizador), uma SPA pura consultando API protegida elimina qualquer risco de vazar dados em HTML/hydration ou cache de roteador.
-- Evitei ORM pesado com `.save()`: usar `pg` com SQL explícito deixa o controle transacional cristalino tanto no lock de lotação (`SELECT ... FOR UPDATE`) quanto na transição condicional do gateway (`WHERE status = 'pending'`).
-- IDs de evento e ingresso são strings prefixadas (`evt_...`, `tkt_...`) em colunas `TEXT`, evitando erro de cast UUID (`22P02` → `500`) quando a API de parceiros recebe IDs arbitrários como `tkt_inexistente`.
-- Tudo roda em containers (inclusive `./scripts/gates.sh`, em projeto Compose efêmero `catraca-gates` com `tmpfs` e `trap EXIT`), então o clone limpo só precisa de Docker sem exigir `psql` nem instalação manual na máquina.
+- **PostgreSQL 16 + Fastify 5 + `pg` (SQL na mão) + React/Vite/TypeScript atrás de Nginx na porta `3000`**, tudo em Docker Compose.
+- **SPA sem SSR (React + Vite em vez de Next.js):** para a **R13** (organizador B, participante ou visitante abrindo direto a URL de gestão de um evento do organizador A), não ter renderização no servidor nem cache de router tira da mesa o risco de vazar nome ou número do evento no HTML inicial. A página só pede dados à API depois de validar a sessão, e a API corta na raiz com `401`/`403` sem devolver nenhum campo do evento.
+- **SQL explícito com `pg` em vez de ORM com `.save()`:** em **R07** e **R11**, o comportamento depende do lock exato no banco (`SELECT ... FOR UPDATE`) e de update condicional (`WHERE id = $1 AND status = 'pending'`). Com ORM, um `.save()` de objeto carregado em memória antes do cancelamento pode ressuscitar um ingresso já cancelado; em SQL direto isso não acontece.
+- **IDs em `TEXT` prefixado (`evt_...`, `tkt_...`), não `UUID` cru no Postgres:** na API de parceiros, consultar `GET /api/partner/tickets/qualquer-coisa` precisa devolver `404 {"error":"ticket_not_found"}`, e não um `500` de erro `22P02` ao tentar converter texto em UUID.
 
 ### Como R07 foi garantida sob concorrência
 
-Toda compra — venha da vitrine ou da API de parceiros — passa pela mesma função `createPurchase` ([`api/src/services/purchase-service.ts`](api/src/services/purchase-service.ts)):
+Vitrine e API de parceiros passam pela mesma `createPurchase` em [`api/src/services/purchase-service.ts`](api/src/services/purchase-service.ts):
 
-1. Valida e-mail e cartão de 16 dígitos antes de abrir conexão/transação.
-2. Abre transação no Postgres e executa `SELECT id, capacity, price_cents, status FROM events WHERE id = $1 FOR UPDATE`, serializando disputas apenas na linha daquele evento (sem bloquear compras em eventos diferentes e sem gerar erro de serialização `40001`).
-3. Confere `status = 'published'` e conta `pending + confirmed` dentro do mesmo lock; se `occupied >= capacity`, faz `ROLLBACK` e responde `409 {"error":"sold_out"}`.
-4. Insere o ingresso (`status = 'pending'`, código único de 8 caracteres e snapshot `price_cents` vigente) e o job de pagamento em `payment_jobs`, faz `COMMIT` e responde `202` imediatamente.
+1. Valida e-mail e cartão de 16 dígitos (`/^\d{16}$/`) antes de abrir transação.
+2. Abre transação no Postgres e trava só a linha do evento com `SELECT id, capacity, price_cents, status FROM events WHERE id = $1 FOR UPDATE`. Isso serializa disputas no mesmo evento sem travar eventos diferentes e sem o erro `40001` de `SERIALIZABLE` sem retry.
+3. Confere `status = 'published'` e conta `pending + confirmed` sob o mesmo lock; se `occupied >= capacity`, faz `ROLLBACK` e responde `409 {"error":"sold_out"}`.
+4. Grava o ingresso (`status = 'pending'`, código único de 8 caracteres e o `price_cents` vigente naquele instante) e o job na tabela `payment_jobs`, faz `COMMIT` e devolve `202` sem esperar o gateway.
 
-O pool do Postgres sobe com `max: 40` e `connectionTimeoutMillis: 15000` para absorver rajadas sem timeout. No clone limpo, duas rodadas com `seq 30 | xargs -P 30` em eventos novos de lotação 5 (E4 e E5) resultaram em exatamente **`5×202` e `25×409`** em ambas, com os 5 ingressos confirmando em menos de 5 segundos.
+O pool (`api/src/db/pool.ts`) usa `max: 40` e `connectionTimeoutMillis: 15000` (o padrão de `10` do `pg` gargala em rajada de 30 requests). No clone limpo da `main`, o comando do Passo 15 (`seq 30 | xargs -P 30 ...`) rodou em dois eventos novos de lotação 5 (`E4` e `E5`) e deu **`5 202` e `25 409`** nos dois, com os 5 confirmados em menos de 5 segundos.
 
 ### Como a resposta assíncrona do gateway foi implementada
 
-- Em vez de `setTimeout` solto em memória, a compra grava um registro em `payment_jobs` com o desfecho simulado (`approved`/`declined`) e `due_at = NOW() + delayMs` (guardando só `card_last4`, nunca o número inteiro do cartão).
-- No modo padrão (`docker-compose.yml`), a calibração respeita a tabela do brief: `0001` aprova em `2,7s–3,3s` (garante `pendente` visível logo após o redirecionamento para `/meus-ingressos` e `confirmado` em até 5s, inclusive para 5 compras em paralelo no Passo 15); `0002` e demais finais recusam em `2,3s–3,3s`; `0003` aprova e `0004` recusa em `31,5s–36,5s` (permanecem `pending` abaixo de 30s e concluem abaixo de 45s). O override rápido (`GATEWAY_FAST_DELAY_MS` / `GATEWAY_SLOW_DELAY_MS`) existe apenas em `docker-compose.gates.yml` para os testes automatizados.
-- O [`PaymentWorker`](api/src/services/payment-worker.ts) busca lotes vencidos com `FOR UPDATE SKIP LOCKED LIMIT 50` e aplica todos os desfechos do lote em paralelo (`Promise.all`), sobrevivendo a reinício do container.
-- Para a **R11**, o cancelamento (`cancelEvent`) trava a mesma linha de `events` com `FOR UPDATE`, marca o evento como `cancelled`, converte `confirmed -> refunded` e `pending -> cancelled` na mesma transação (`< 10ms`) e marca jobs em aberto como `ignored`. Mesmo que uma resposta tardia do gateway (`0003`) tente aplicar o resultado depois, o worker executa `UPDATE tickets SET status = $2 WHERE id = $1 AND status = 'pending'` — encontrando `0` linhas afetadas e preservando `cancelled` e `refunded`.
+- Em vez de `setTimeout` em memória, cada compra grava um registro em `payment_jobs` com o desfecho simulado, o `due_at` e só os 4 últimos dígitos (`card_last4`).
+- No `docker-compose.yml` padrão (modo do avaliador), os atrasos seguem a tabela do brief com margem contra corrida:
+  - `0001`: aprovado em `2,7s–3,3s` (dá tempo de cair em `/meus-ingressos` e enxergar `pendente`, e confirma dentro de 5s — inclusive com 5 compras ao mesmo tempo no Passo 15);
+  - `0002` e outros finais: recusado em `2,3s–3,3s`;
+  - `0003` (aprovado) e `0004` (recusado): `31,5s–36,5s` (ainda `pending` antes de 30s, resolvidos bem antes de 45s).
+  - As variáveis `GATEWAY_FAST_DELAY_MS` e `GATEWAY_SLOW_DELAY_MS` só entram no `docker-compose.gates.yml` dos testes automatizados — nunca no ambiente padrão.
+- O worker ([`api/src/services/payment-worker.ts`](api/src/services/payment-worker.ts)) pega até 50 jobs vencidos por vez com `FOR UPDATE SKIP LOCKED` e aplica todos em paralelo (`Promise.all`). Na inicialização, também devolve para `queued` qualquer job que tenha ficado preso em `processing` se o container cair no meio.
+- Para a **R11**, `cancelEvent` ([`api/src/services/organizer-operations-service.ts`](api/src/services/organizer-operations-service.ts)) disputa o mesmo `FOR UPDATE` da linha do evento, marca o evento como `cancelled`, passa `confirmed -> refunded` e `pending -> cancelled` na mesma transação (`< 10ms`) e marca os jobs em aberto como `ignored`. Mesmo que uma resposta tardia do cartão `0003` passe pelo worker depois, o SQL faz `UPDATE tickets SET status = $2 WHERE id = $1 AND status = 'pending'` — zero linhas afetadas, status intacto.
 
 ### Como a avaliação foi isolada do implementador
 
-- Para cada feature (`F01` a `F06`), após o commit da implementação, foi lançado um subagente avaliador novo com contexto vazio (sem histórico da sessão que implementou) e proibido de alterar qualquer arquivo de código, teste ou script.
-- O avaliador leu apenas o contrato e a spec da feature, subiu a aplicação em instância/porta isolada (`3000` nas waves sequenciais e `3104`/`3105`/`3106` em paralelo na Wave 4), executou cada item verificável ao vivo e rodou `./scripts/gates.sh` em projeto Docker isolado.
-- Cada avaliação gerou um arquivo `eval-report-01.md` com data, SHA completo do commit avaliado, ferramenta, modelo, veredito por item e evidências reais, commitado uma única vez e protegido no `.prettierignore` para nunca ser alterado depois (`git log` confirma exatamente 1 commit para cada um dos 6 relatórios).
+- Depois do commit de cada feature (`F01` a `F06`), abri um subagente avaliador novo, com contexto vazio e sem histórico da sessão que escreveu o código, proibido de mexer em qualquer arquivo de produto, teste ou script.
+- Cada avaliador leu só a spec e o contrato da sua feature, subiu o ambiente em porta e projeto Docker próprios (`3000` nas waves 1–3; `3104`, `3105` e `3106` em paralelo na Wave 4), executou os itens do contrato ao vivo, rodou `./scripts/gates.sh` e gravou o `eval-report-01.md` com data, SHA completo do commit avaliado, ferramenta, modelo e evidências.
+- Cada relatório foi commitado uma única vez e protegido no `.prettierignore` para não sofrer edição acidental.
 
-### Validação ponta a ponta na `main`
+## O que fiz além do mínimo
 
-Após o merge dos 3 PRs da Wave 4, rodei os **18 passos completos do Fluxo do avaliador** contra um clone limpo da `main` (sem override de atraso do gateway), validando subida com um comando, seed idempotente, vitrine, compra pendente→confirmada em `3,5s`, recusa lenta (`0004`) após 45s liberando vaga, redução de lotação rejeitada, receita histórica (`R$ 350,00`), todas as 5 situações do check-in (`R10`), isolamento entre organizadores (`R13`), cancelamento irreversível resistindo ao cartão `0003` após 45s (`R11`), `5×202` + `25×409` em E4 e E5 (`R07`), contrato `401/422/404` da API de parceiros, `gates.sh` (6 suítes / 25 testes), `down.sh` + novo `up.sh` e imutabilidade dos 6 relatórios.
+- **Wave 4 com 3 features em paralelo (não só 2):** `F04`, `F05` e `F06` rodaram ao mesmo tempo em 3 worktrees, com 3 implementadores e depois 3 avaliadores rodando simultaneamente em stacks Docker isoladas (`3104`, `3105`, `3106`), gerando 3 PRs reais com sobreposição de timestamps comprovada em todos os pares.
+- **Fila de pagamento persistida no Postgres:** `payment_jobs` + `FOR UPDATE SKIP LOCKED` + recuperação de jobs presos no startup, em vez de `setTimeout` volátil, guardando só `card_last4` (sem armazenar número completo de cartão no banco).
+- **Gates rodando 100% em Docker efêmero isolado (`docker-compose.gates.yml`):** `./scripts/gates.sh` sobe um Postgres próprio em `tmpfs` sob o projeto `catraca-gates`, roda `tsc --noEmit`, ESLint, 25 testes de integração/concorrência e build do Vite, e limpa tudo no `trap EXIT` — sem exigir `npm install` ou `psql` na máquina e sem apagar os dados de quem já está com `./scripts/up.sh` rodando na porta `3000`.
+- **Check-in atômico contra duplo envio simultâneo:** o check-in não faz "lê e depois grava"; ele usa `UPDATE tickets SET checked_in = TRUE ... WHERE id = $1 AND status = 'confirmed' AND checked_in = FALSE`, então mesmo dois cliques no mesmo milissegundo liberam só um e devolvem `Ingresso já utilizado` no outro.
+- **Ordem estrita de erros da API de parceiros antes mesmo do JSON:** o plugin `/api/partner` aplica `X-Api-Key` no hook `onRequest` (antes do parse do corpo) e converte erro de JSON quebrado em `422 {"error":"invalid_request"}` via error handler escopado, evitando o `400` padrão do Fastify.
+- **Sondas extras e validação completa dos 18 passos em clone limpo:** na avaliação independente, a `F03` teve amostragem de 100 chamadas por final de cartão na calibração padrão e uma rajada extra de 2×30; depois do último merge, rodei os **18 passos inteiros do Fluxo do avaliador** num clone limpo da `main` com as janelas reais de 45s (`0004` e `0003`), `E4` e `E5` com `xargs -P 30` (`5×202` + `25×409`), `gates.sh` (6 suítes / 25 testes), `down.sh` + novo `up.sh` e checagem de commit único nos 6 relatórios.
